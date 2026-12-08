@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SWGSA Merch Shop</title>
+  
+  <!-- Modern Inter / Plus Jakarta Sans Font & Phosphor Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            },
+            sjsu: {
+              gold: '#e5a823',
+              blue: '#0055a5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Smooth drawer slide animations */
+    .drawer-backdrop {
+      transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.3s;
+    }
+    .drawer-panel {
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .drawer-open .drawer-backdrop {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .drawer-open .drawer-panel {
+      transform: translateX(0);
+    }
+    
+    /* Custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Skeleton Loading shimmer */
+    @keyframes shimmer {
+      100% { transform: translateX(100%); }
+    }
+    .skeleton {
+      position: relative;
+      overflow: hidden;
+      background-color: #e2e8f0;
+    }
+    .skeleton::after {
+      position: absolute;
+      top: 0; right: 0; bottom: 0; left: 0;
+      transform: translateX(-100%);
+      background-image: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0,
+        rgba(255, 255, 255, 0.4) 20%,
+        rgba(255, 255, 255, 0.6) 60%,
+        rgba(255, 255, 255, 0)
+      );
+      animation: shimmer 1.5s infinite;
+      content: '';
+    }
+  
+   
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-900 pb-20">
+
+  <!-- ================= TOP NOTIFICATION / HEADER ================= -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 transition-all shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20 gap-4">
+        
+        <!-- Logo & Title -->
+             <div class="flex items-center gap-3">
+  <!-- Custom Logo -->
+  <img 
+    src="https://i.imgur.com/fmnTG0n.png" 
+    alt="SWGSA Logo" 
+    class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-contain flex-shrink-0 shadow-sm"
+  >
+  <div>
+    <div class="flex items-center gap-2">
+      <span class="font-extrabold text-lg sm:text-xl tracking-tight text-slate-900">SWGSA Merch Shop</span>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-brand-700 border border-brand-200/60">
+                Fundraiser
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 hidden sm:block">Supporting the Social Work Graduate Student Association</p>
+          </div>
+        </div>
+
+        <!-- Quick Action / Cart Launcher -->
+        <div class="flex items-center gap-3">
+          <button 
+            type="button" 
+            onclick="openCartDrawer()"
+            id="navCartBtn"
+            class="relative inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition active:scale-95 shadow-sm"
+            aria-label="Open Cart"
+          >
+            <i class="ph-bold ph-shopping-bag-open text-lg"></i>
+            <span class="hidden md:inline">Cart</span>
+            <span id="navCartBadge" class="bg-brand-500 text-white text-xs font-bold px-2 py-0.5 rounded-full min-w-[20px] text-center shadow-inner transition-transform">
+              0
+            </span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= HERO & ANNOUNCEMENT BANNERS ================= -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+    
+    <!-- Hero Info -->
+    <div class="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-3">
+        <i class="ph-bold ph-sparkle text-emerald-600"></i> Official Store
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+        Represent the MSW Program. <br>Support MSW Students.
+      </h1>
+      <p class="mt-2 text-sm sm:text-base text-slate-600 max-w-xl mx-auto">
+        All proceeds go towards funding Convocation and opportunities such as Lobby Days for SJSU MSW Students.
+      </p>
+    </div>
+
+    <!-- Fulfillment Notice Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mb-8">
+      <div class="flex items-start gap-3 p-4 rounded-2xl bg-amber-50/80 border border-amber-200/80 text-amber-900 text-xs sm:text-sm">
+        <div class="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center flex-shrink-0 text-amber-700">
+          <i class="ph-bold ph-truck text-lg"></i>
+        </div>
+        <div>
+          <strong class="font-bold block text-amber-950">Order Fulfillment Notice(s)</strong>
+<ul class="list-disc pl-4 list-outside">
+                 <li>Shipped orders are processed and prepared within <strong>7–14 business days</strong> prior to shipping.</li>
+       <li><strong>Orders received after December 4, 2026</strong> will not be processed until after February 1, 2027.</li>
+</ul>
+        </div>
+      </div>
+
+      <div class="flex items-start gap-3 p-4 rounded-2xl bg-indigo-50/80 border border-indigo-200/80 text-indigo-900 text-xs sm:text-sm">
+        <div class="w-8 h-8 rounded-xl bg-indigo-100 flex items-center justify-center flex-shrink-0 text-indigo-700">
+          <i class="ph-bold ph-calendar-check text-lg"></i>
+        </div>
+        <div>
+          <strong class="font-bold block text-indigo-950">Next Campus Pickup Date</strong>
+         Monday, December 7, 2026 between 1:00 PM – 5:00 PM at the SJSU School of Social Work Office. <strong>This will be the last pickup of the Fall Semester. Have a wonderful break!</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= CONTROLS & DUAL FILTERS ================= -->
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-sm mb-8">
+      
+      <div class="flex items-center gap-2">
+        <i class="ph-bold ph-funnel text-slate-400 text-lg"></i>
+        <span class="text-sm font-bold text-slate-700 uppercase tracking-wider">Filter by</span>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <!-- Item Type Filter -->
+        <div class="flex items-center gap-2">
+          <label for="itemTypeFilter" class="text-xs font-semibold text-slate-500 whitespace-nowrap">Item Type:</label>
+          <select 
+            id="itemTypeFilter" 
+            onchange="filterProducts()" 
+            class="w-full sm:w-auto bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 text-sm font-semibold rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition cursor-pointer"
+          >
+            <option value="ALL">All Item Types</option>
+          </select>
+        </div>
+
+        <!-- Size Filter -->
+        <div class="flex items-center gap-2">
+          <label for="sizeFilter" class="text-xs font-semibold text-slate-500 whitespace-nowrap">Size:</label>
+          <select 
+            id="sizeFilter" 
+            onchange="filterProducts()" 
+            class="w-full sm:w-auto bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 text-sm font-semibold rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition cursor-pointer"
+          >
+            <option value="ALL">All Sizes</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= PRODUCT CATALOG GRID ================= -->
+    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <!-- Loading Skeletons -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-4">
+        <div class="skeleton h-48 rounded-xl w-full"></div>
+        <div class="skeleton h-5 rounded w-3/4"></div>
+        <div class="skeleton h-4 rounded w-1/2"></div>
+        <div class="skeleton h-10 rounded-xl w-full"></div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-4">
+        <div class="skeleton h-48 rounded-xl w-full"></div>
+        <div class="skeleton h-5 rounded w-3/4"></div>
+        <div class="skeleton h-4 rounded w-1/2"></div>
+        <div class="skeleton h-10 rounded-xl w-full"></div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-4">
+        <div class="skeleton h-48 rounded-xl w-full"></div>
+        <div class="skeleton h-5 rounded w-3/4"></div>
+        <div class="skeleton h-4 rounded w-1/2"></div>
+        <div class="skeleton h-10 rounded-xl w-full"></div>
+      </div>
+    </div>
+<!-- ================= FOOTER / CONTACT SECTION ================= -->
+    <footer class="mt-16 pt-8 border-t border-slate-200 text-center text-xs text-slate-500 space-y-2">
+      <p class="font-medium">
+        Questions about your order or need assistance?
+      </p>
+      <p>
+        <a 
+          href="mailto:swgsa-merch-group@sjsu.edu?subject=SWGSA%20Merch%20Inquiry" 
+          class="inline-flex items-center gap-1.5 font-bold text-slate-800 hover:text-brand-600 transition underline underline-offset-4"
+        >
+          <i class="ph-bold ph-envelope-simple text-sm"></i>
+          Contact Us: swgsa-merch-group@sjsu.edu
+        </a>
+      </p>
+      <p class="text-[11px] text-slate-400 pt-2">
+        © 2026 Social Work Graduate Student Association • San José State University
+      </p>
+    </footer>
+  </main>
+
+  <!-- ================= CART / CHECKOUT SLIDE-OUT DRAWER ================= -->
+  <div id="drawerRoot" class="fixed inset-0 z-50 pointer-events-none">
+    <!-- Backdrop scrim -->
+    <div 
+      onclick="closeCartDrawer()" 
+      class="drawer-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-sm opacity-0 invisible pointer-events-none cursor-pointer"
+    ></div>
+
+    <!-- Drawer Panel -->
+    <div class="drawer-panel fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col pointer-events-auto transform translate-x-full">
+      
+      <!-- Drawer Header -->
+      <div class="flex items-center justify-between p-5 sm:p-6 border-b border-slate-200">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center font-bold">
+            <i class="ph-bold ph-shopping-cart text-lg"></i>
+          </div>
+          <h2 class="text-lg font-bold text-slate-900">Your Cart</h2>
+        </div>
+        <button 
+          onclick="closeCartDrawer()" 
+          class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center transition"
+          aria-label="Close cart"
+        >
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Drawer Content -->
+      <div class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
+
+        <!-- STEP 1 VIEW: Cart List + User Info Form -->
+        <div id="cartViewStep">
+          <!-- Item List Container -->
+          <div id="cartItemsContainer" class="space-y-3">
+            <div class="text-center py-12 text-slate-400">
+              <i class="ph-bold ph-basket text-4xl mx-auto mb-2 opacity-50 block"></i>
+              <p class="text-sm font-medium">Your cart is empty.</p>
+            </div>
+          </div>
+
+          <!-- Checkout Form -->
+          <form id="orderForm" style="display: none;" class="mt-6 pt-6 border-t border-slate-200 space-y-4">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center">1</span>
+              <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Order Information</h3>
+            </div>
+
+            <div>
+              <label for="purchaserName" class="block text-xs font-bold text-slate-700 uppercase mb-1">Full Name *</label>
+              <input type="text" id="purchaserName" required placeholder="Jane Doe" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition">
+            </div>
+
+            <div>
+              <label for="email" class="block text-xs font-bold text-slate-700 uppercase mb-1">Email Address *</label>
+              <input type="email" id="email" required placeholder="jane.doe@sjsu.edu" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition">
+            </div>
+
+            <div>
+              <label for="payerName" class="block text-xs font-bold text-slate-700 uppercase mb-1">
+                Name on Card / Payment <span class="font-normal text-slate-400">(if different)</span>
+              </label>
+              <input type="text" id="payerName" placeholder="Leave blank if same as full name" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition">
+            </div>
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-left text-xs text-amber-900 leading-relaxed">
+            <strong class="font-bold block text-amber-950 mb-0.5">Payment Reconciliation Note:</strong>
+            Please enter the name on your payment method above. We will use your payment name to match your payment on Square (submitted on the next page).
+          </div>
+
+
+            <div>
+              <label for="deliveryType" class="block text-xs font-bold text-slate-700 uppercase mb-1">Fulfillment Method</label>
+              <select id="deliveryType" onchange="updateTotals()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition font-medium">
+                <option value="Pickup">Campus Pickup (Free)</option>
+                <option value="Shipping">Flat-Rate Shipping ($14 first item, $5 each additional)</option>
+              </select>
+            </div>
+
+            <div id="shippingFields" style="display: none;">
+              <label for="shippingAddress" class="block text-xs font-bold text-slate-700 uppercase mb-1">Shipping Address *</label>
+              <textarea id="shippingAddress" rows="3" placeholder="Street Address, Apt, City, State, ZIP" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition"></textarea>
+            </div>
+
+            <!-- Price Breakdown Box -->
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2 mt-4 text-sm">
+              <div class="flex justify-between text-slate-600">
+                <span>Items Subtotal (<span id="totalItemCount">0</span> items)</span>
+                <span class="font-semibold text-slate-900">$<span id="subtotalDisplay">0.00</span></span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>Shipping Fee</span>
+                <span class="font-semibold text-slate-900">$<span id="shippingDisplay">0.00</span></span>
+              </div>
+              <div class="flex justify-between text-base font-extrabold text-slate-900 pt-2 border-t border-slate-200">
+                <span>Total Due</span>
+                <span class="text-brand-600">$<span id="totalDisplay">0.00</span></span>
+              </div>
+            </div>
+
+            <!-- Live Availability Verification -->
+            <button 
+              type="button" 
+              id="checkStockBtn" 
+              onclick="verifyStockLive()"
+              class="w-full py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-bold flex items-center justify-center gap-2 transition"
+            >
+              <i class="ph-bold ph-arrows-clockwise text-sm"></i>
+              Verify Live Stock Availability
+            </button>
+            <div id="stockValidationMsg" class="text-xs text-center font-medium empty:hidden"></div>
+
+            <!-- Submit Button -->
+            <button 
+              type="submit" 
+              id="submitBtn" 
+              class="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm tracking-wide shadow-md active:scale-[0.99] transition flex items-center justify-center gap-2"
+            >
+              <i class="ph-bold ph-paper-plane-right text-base"></i>
+              Submit Order Details
+            </button>
+          </form>
+        </div>
+
+        <!-- STEP 2 VIEW: Post-Submission Square Payment -->
+        <div id="paymentViewStep" style="display: none;" class="text-center py-6 space-y-5">
+          <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-3xl shadow-sm">
+            <i class="ph-bold ph-check-circle"></i>
+          </div>
+
+          <div>
+            <h3 class="text-xl font-extrabold text-slate-900">Order Recorded!</h3>
+            <p class="text-sm text-red-900 mt-1" >There's just <strong>one more step</strong> to complete your order:</p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-gradient-to-b from-slate-50 to-white border border-slate-200 text-center space-y-4">
+            <div>
+              <span class="text-xs uppercase font-extrabold tracking-wider text-slate-400 block mb-1">Final Amount Due</span>
+              <span class="text-3xl font-black text-slate-900">$<span id="finalPaymentAmount">0.00</span></span>
+            </div>
+
+            <a 
+              id="squareCheckoutBtn" 
+              href="#" 
+              target="_blank" 
+              class="block w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm tracking-wide shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2"
+            >
+              <i class="ph-bold ph-credit-card text-lg"></i>
+              Complete Payment via Square ↗
+            </a>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-fuchsia-50 border border-fuchsia-200 text-center text-xs text-fuchsia-900 leading-relaxed">
+            <strong class="font-bold block text-fuchsia-950 mb-0.5">Thank you for supporting social work graduate students! 💕</strong>
+            
+          </div>
+ <footer class="mt-16 pt-8 border-t border-slate-200 text-center text-xs text-slate-500 space-y-2">
+      <p class="font-medium">
+        Questions about your order or need assistance?
+      </p>
+      <p>
+        <a 
+          href="mailto:swgsa-merch-group@sjsu.edu?subject=SWGSA%20Merch%20Inquiry" 
+          class="inline-flex items-center gap-1.5 font-bold text-slate-800 hover:text-brand-600 transition underline underline-offset-4"
+        >
+          <i class="ph-bold ph-envelope-simple text-sm"></i>
+          Contact Us: swgsa-merch-group@sjsu.edu
+        </a>
+      </p>
+    
+    </footer>
+          <button 
+            type="button" 
+            onclick="resetDrawerAndClose()" 
+            class="text-xs font-semibold text-slate-500 hover:text-slate-800 transition py-2"
+          >
+            ← Return to Storefront
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 translate-y-24 opacity-0 pointer-events-none transition-all duration-300 z-50 bg-slate-900 text-white text-xs font-bold py-2.5 px-5 rounded-full shadow-2xl flex items-center gap-2">
+    <i class="ph-bold ph-check text-emerald-400 text-sm"></i>
+    <span id="toastMsg">Added to cart</span>
+  </div>
+
+  <!-- ================= JAVASCRIPT ================= -->
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxDO1jQ2PGv4RuFH7isdWxOSTfLipVJve2y35Wj7Vm1hOc9qDDg9awRdem0xhzA0Ysp/exec';
+    const SQUARE_BASE_URL = 'https://checkout.square.site/merchant/7YKJXP8YNEQ7X/checkout/K3P576TTFPIPWKSZKZFWTF7M?src=webqr';
+
+    let rawProducts = [];
+    let cart = [];
+
+    // Helper: Extract size from item name (after last ' - ')
+    function parseItemSize(itemName) {
+      if (!itemName) return 'One Size';
+      const parts = itemName.split(' - ');
+      return parts.length > 1 ? parts[parts.length - 1].trim() : 'One Size';
+    }
+
+    // Helper: Safely reads the item_type column, falling back to base name or 'General'
+    function parseItemType(item) {
+      const type = item.item_type || item.itemType || item.Item_Type || item.type;
+      if (type && String(type).trim()) {
+        return String(type).trim();
+      }
+      if (item.name) {
+        const parts = item.name.split(' - ');
+        return parts[0].trim();
+      }
+      return 'General';
+    }
+
+    // Fetch live inventory from Apps Script
+    async function fetchInventory() {
+      const grid = document.getElementById('productGrid');
+      try {
+        const response = await fetch(`${SCRIPT_URL}?t=${Date.now()}`);
+        const products = await response.json();
+
+        // Include only items with stock strictly greater than 0
+        rawProducts = products
+          .filter(item => (parseInt(item.inStock, 10) || 0) > 0)
+          .map((item, index) => ({
+            ...item,
+            id: index,
+            size: parseItemSize(item.name),
+            itemType: parseItemType(item)
+          }));
+
+        // Dynamic, contextual options: populate dropdowns based on current in-stock inventory
+        populateFilters();
+        filterProducts();
+
+      } catch (err) {
+        grid.innerHTML = `
+          <div class="col-span-full py-16 text-center">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+              <i class="ph-bold ph-warning-circle text-2xl"></i>
+            </div>
+            <p class="text-sm font-bold text-slate-700">Failed to connect to merchandise inventory.</p>
+            <p class="text-xs text-slate-400 mt-1">Please confirm the Google Apps Script is deployed to 'Anyone'.</p>
+          </div>
+        `;
+      }
+    }
+
+ // Master apparel order map for size sorting
+    const SIZE_ORDER_MAP = {
+      'XXS': 1, 'XS': 2, 'S': 3, 'SMALL': 3, 'M': 4, 'MED': 4, 'MEDIUM': 4,
+      'L': 5, 'LG': 5, 'LARGE': 5, 'XL': 6, '1XL': 6, 'XXL': 7, '2XL': 7,
+      '3XL': 8, 'XXXL': 8, '4XL': 9, '5XL': 10, 'ONE SIZE': 99, 'OS': 99
+    };
+
+    function sortSizes(sizes) {
+      return sizes.sort((a, b) => {
+        const cleanA = a.toUpperCase().trim();
+        const cleanB = b.toUpperCase().trim();
+        const rankA = SIZE_ORDER_MAP[cleanA];
+        const rankB = SIZE_ORDER_MAP[cleanB];
+
+        if (rankA !== undefined && rankB !== undefined) return rankA - rankB;
+        if (rankA !== undefined) return -1;
+        if (rankB !== undefined) return 1;
+
+        const numA = parseFloat(cleanA);
+        const numB = parseFloat(cleanB);
+        if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
+
+        return cleanA.localeCompare(cleanB);
+      });
+    }
+
+    // 1. Initial filter setup
+    function populateFilters() {
+      updateFilterDropdowns();
+    }
+
+    // 2. Rebuilds option nodes so mobile drum-roll pickers only display what is in stock
+    function updateFilterDropdowns() {
+      const itemTypeSelect = document.getElementById('itemTypeFilter');
+      const sizeSelect = document.getElementById('sizeFilter');
+
+      const selectedType = itemTypeSelect.value || 'ALL';
+      const selectedSize = sizeSelect.value || 'ALL';
+
+      // Find in-stock types for the currently selected size
+      const eligibleForTypes = (selectedSize === 'ALL')
+        ? rawProducts
+        : rawProducts.filter(p => p.size === selectedSize);
+      const availableTypes = [...new Set(eligibleForTypes.map(p => p.itemType))].filter(Boolean).sort();
+
+      // Find in-stock sizes for the currently selected type
+      const eligibleForSizes = (selectedType === 'ALL')
+        ? rawProducts
+        : rawProducts.filter(p => p.itemType === selectedType);
+      const availableSizes = sortSizes([...new Set(eligibleForSizes.map(p => p.size))].filter(Boolean));
+
+      // Rebuild Item Type <select>
+      itemTypeSelect.innerHTML = '<option value="ALL">All Item Types</option>';
+      availableTypes.forEach(type => {
+        const opt = document.createElement('option');
+        opt.value = type;
+        opt.textContent = type;
+        itemTypeSelect.appendChild(opt);
+      });
+      itemTypeSelect.value = availableTypes.includes(selectedType) ? selectedType : 'ALL';
+
+      // Rebuild Size <select>
+      sizeSelect.innerHTML = '<option value="ALL">All Sizes</option>';
+      availableSizes.forEach(size => {
+        const opt = document.createElement('option');
+        opt.value = size;
+        opt.textContent = size;
+        sizeSelect.appendChild(opt);
+      });
+      sizeSelect.value = availableSizes.includes(selectedSize) ? selectedSize : 'ALL';
+    }
+
+    // 3. User chooses an option from either dropdown
+    function filterProducts() {
+      updateFilterDropdowns();
+
+      const currentType = document.getElementById('itemTypeFilter').value;
+      const currentSize = document.getElementById('sizeFilter').value;
+
+      const filtered = rawProducts.filter(item => {
+        const matchesType = (currentType === 'ALL') || (item.itemType === currentType);
+        const matchesSize = (currentSize === 'ALL') || (item.size === currentSize);
+        return matchesType && matchesSize;
+      });
+
+      renderProductGrid(filtered);
+    }
+    // Render Product Cards
+    function renderProductGrid(items) {
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = '';
+
+      if (!items || items.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-16 text-center text-slate-400">
+            <i class="ph-bold ph-magnifying-glass text-4xl mx-auto mb-2 opacity-50 block"></i>
+            <p class="text-sm font-bold">No merchandise found matching your selected filters.</p>
+          </div>
+        `;
+        return;
+      }
+
+      items.forEach(item => {
+        const maxStock = parseInt(item.inStock, 10) || 0;
+        const priceNum = parseFloat(item.price) || 0;
+        const imageTag = item.image 
+          ? `<img src="${item.image}" alt="${item.name}" loading="lazy" class="w-full h-full object-contain p-3 group-hover:scale-105 transition-transform duration-300">`
+          : `<div class="w-full h-full flex items-center justify-center text-slate-300"><i class="ph-bold ph-image text-5xl"></i></div>`;
+        const safeName = item.name.replace(/'/g, "\\'");
+
+        const card = document.createElement('div');
+        card.className = 'group bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 hover:border-slate-300 shadow-sm hover:shadow-md transition-all flex flex-col justify-between';
+        
+        card.innerHTML = `
+          <div>
+            <div class="relative w-full h-52 bg-slate-50 rounded-xl overflow-hidden mb-4 border border-slate-100 flex items-center justify-center">
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold tracking-wider uppercase bg-white/95 backdrop-blur-sm border border-slate-200 text-slate-700 shadow-sm">
+                ${item.itemType}
+              </span>
+              ${imageTag}
+            </div>
+
+            <div class="flex items-baseline justify-between gap-2 mb-1">
+              <h3 class="font-extrabold text-base text-slate-900 group-hover:text-brand-600 transition leading-snug">
+                ${item.name}
+              </h3>
+            </div>
+
+            <div class="flex items-center justify-between mb-2">
+              <div class="text-lg font-black text-slate-900">$${priceNum.toFixed(2)}</div>
+              <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <i class="ph-bold ph-check text-[10px]"></i> ${maxStock} left
+              </span>
+            </div>
+
+            <p class="text-xs text-slate-500 leading-relaxed mb-4 line-clamp-2">
+              ${item.description || ''}
+            </p>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
+            <input 
+              type="number" 
+              id="qty-${item.id}" 
+              value="1" 
+              min="1" 
+              max="${maxStock}" 
+              class="w-14 h-10 text-center font-bold text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition"
+            >
+            <button 
+              type="button" 
+              onclick="addToCart('${safeName}', ${priceNum}, 'qty-${item.id}', ${maxStock})"
+              class="flex-1 h-10 px-4 rounded-xl bg-slate-900 hover:bg-brand-600 text-white text-xs font-bold tracking-wide transition active:scale-95 flex items-center justify-center gap-1.5 shadow-sm"
+            >
+              <i class="ph-bold ph-plus text-xs"></i>
+              Add to Cart
+            </button>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    // Drawer Helpers
+    function openCartDrawer() {
+      document.body.classList.add('drawer-open');
+    }
+
+    function closeCartDrawer() {
+      document.body.classList.remove('drawer-open');
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').innerText = text;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 2200);
+    }
+
+    // Cart Management
+    function addToCart(name, price, qtyInputId, maxStock) {
+      const qtyInput = document.getElementById(qtyInputId);
+      const qty = parseInt(qtyInput.value, 10);
+
+      if (isNaN(qty) || qty < 1) {
+        alert('Please enter a valid quantity of at least 1.');
+        qtyInput.value = 1;
+        return;
+      }
+
+      const existingItem = cart.find(item => item.name === name);
+      const currentQtyInCart = existingItem ? existingItem.qty : 0;
+      const totalRequested = currentQtyInCart + qty;
+
+      if (totalRequested > maxStock) {
+        const availableToAdd = maxStock - currentQtyInCart;
+        if (availableToAdd <= 0) {
+          alert(`You already have the maximum available stock (${maxStock}) for "${name}" in your cart.`);
+        } else {
+          alert(`Only ${maxStock} available for "${name}". You already have ${currentQtyInCart} in your cart, so you can only add ${availableToAdd} more.`);
+        }
+        qtyInput.value = Math.max(1, availableToAdd);
+        return;
+      }
+
+      if (existingItem) {
+        existingItem.qty += qty;
+      } else {
+        cart.push({ name, price, qty, maxStock });
+      }
+
+      document.getElementById('stockValidationMsg').innerText = '';
+      renderCart();
+      updateTotals();
+      showToast(`Added ${qty} × ${name}`);
+    }
+
+    function adjustQty(index, delta) {
+      const item = cart[index];
+      const newQty = item.qty + delta;
+
+      if (newQty <= 0) {
+        removeFromCart(index);
+        return;
+      }
+
+      if (newQty > item.maxStock) {
+        alert(`Only ${item.maxStock} items available in stock.`);
+        return;
+      }
+
+      item.qty = newQty;
+      renderCart();
+      updateTotals();
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      document.getElementById('stockValidationMsg').innerText = '';
+      renderCart();
+      updateTotals();
+    }
+
+    // Render Drawer Cart Items
+    function renderCart() {
+      const container = document.getElementById('cartItemsContainer');
+      const orderForm = document.getElementById('orderForm');
+
+      let totalCount = 0;
+      cart.forEach(i => totalCount += i.qty);
+      document.getElementById('navCartBadge').innerText = totalCount;
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-slate-400">
+            <i class="ph-bold ph-basket text-4xl mx-auto mb-2 opacity-50 block"></i>
+            <p class="text-sm font-medium">Your cart is empty.</p>
+          </div>
+        `;
+        orderForm.style.display = 'none';
+        return;
+      }
+
+      orderForm.style.display = 'block';
+      container.innerHTML = '';
+
+      cart.forEach((item, index) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80';
+        row.innerHTML = `
+          <div class="flex-1 min-w-0">
+            <h4 class="font-bold text-sm text-slate-900" break-words>${item.name}</h4>
+            <div class="text-xs text-slate-500 mb-2">$${item.price.toFixed(2)} each</div>
+            <div class="inline-flex items-center border border-slate-200 bg-white rounded-lg overflow-hidden">
+              <button type="button" onclick="adjustQty(${index}, -1)" class="w-7 h-7 flex items-center justify-center hover:bg-slate-100 text-slate-600 font-bold">−</button>
+              <span class="w-8 text-center text-xs font-bold text-slate-800">${item.qty}</span>
+              <button type="button" onclick="adjustQty(${index}, 1)" class="w-7 h-7 flex items-center justify-center hover:bg-slate-100 text-slate-600 font-bold">+</button>
+            </div>
+          </div>
+          <div class="text-right flex flex-col items-end gap-2">
+            <div class="font-extrabold text-sm text-slate-900">$${(item.price * item.qty).toFixed(2)}</div>
+            <button type="button" onclick="removeFromCart(${index})" class="text-xs font-semibold text-rose-500 hover:text-rose-700 transition">Remove</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function updateTotals() {
+      const delivery = document.getElementById('deliveryType').value;
+      const isShipping = delivery === 'Shipping';
+      const shippingAddressField = document.getElementById('shippingAddress');
+
+      let itemsSubtotal = 0;
+      let totalQty = 0;
+
+      cart.forEach(item => {
+        itemsSubtotal += item.price * item.qty;
+        totalQty += item.qty;
+      });
+
+      let shippingCost = 0;
+      if (isShipping && totalQty > 0) {
+        shippingCost = 14.00 + (totalQty - 1) * 5.00;
+      }
+
+      const total = itemsSubtotal + shippingCost;
+
+      document.getElementById('shippingFields').style.display = isShipping ? 'block' : 'none';
+      if (shippingAddressField) {
+        shippingAddressField.required = isShipping;
+      }
+
+      document.getElementById('totalItemCount').innerText = totalQty;
+      document.getElementById('subtotalDisplay').innerText = itemsSubtotal.toFixed(2);
+      document.getElementById('shippingDisplay').innerText = shippingCost.toFixed(2);
+      document.getElementById('totalDisplay').innerText = total.toFixed(2);
+    }
+
+    // Live Stock Pre-check
+    async function verifyStockLive() {
+      if (cart.length === 0) return true;
+
+      const checkBtn = document.getElementById('checkStockBtn');
+      const msg = document.getElementById('stockValidationMsg');
+
+      checkBtn.disabled = true;
+      checkBtn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i> Checking live stock...';
+      msg.innerText = '';
+
+      try {
+        const response = await fetch(`${SCRIPT_URL}?t=${Date.now()}`);
+        const freshInventory = await response.json();
+
+        let stockIssues = [];
+
+        cart.forEach(cartItem => {
+          const matchedItem = freshInventory.find(p => p.name.trim() === cartItem.name.trim());
+          const latestStock = matchedItem ? (parseInt(matchedItem.inStock, 10) || 0) : 0;
+
+          cartItem.maxStock = latestStock;
+
+          if (latestStock === 0) {
+            stockIssues.push(`• "${cartItem.name}" is now OUT OF STOCK.`);
+          } else if (cartItem.qty > latestStock) {
+            stockIssues.push(`• "${cartItem.name}" only has ${latestStock} left in stock (you have ${cartItem.qty} in cart).`);
+          }
+        });
+
+        if (stockIssues.length > 0) {
+          msg.className = 'text-xs text-center font-bold text-rose-600 bg-rose-50 p-2.5 rounded-xl border border-rose-200 leading-relaxed';
+          msg.innerHTML = `⚠️ Stock Alert:<br>${stockIssues.join('<br>')}<br>Please adjust quantities before submitting.`;
+          return false;
+        } else {
+          msg.className = 'text-xs text-center font-bold text-emerald-700 bg-emerald-50 p-2.5 rounded-xl border border-emerald-200';
+          msg.innerHTML = '✅ All items are confirmed in stock!';
+          return true;
+        }
+      } catch (err) {
+        msg.className = 'text-xs text-center font-bold text-rose-600';
+        msg.innerText = 'Could not verify stock right now. Please check your internet connection.';
+        return false;
+      } finally {
+        checkBtn.disabled = false;
+        checkBtn.innerHTML = '<i class="ph-bold ph-arrows-clockwise text-sm"></i> Verify Live Stock Availability';
+      }
+    }
+
+    // Step 1 Submission -> Transition to Step 2 Square Screen
+    document.getElementById('orderForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  if (cart.length === 0) {
+    alert('Your cart is empty.');
+    return;
+  }
+
+  const submitBtn = document.getElementById('submitBtn');
+  const msg = document.getElementById('stockValidationMsg');
+
+  // 1. Lock the button and provide immediate feedback
+  submitBtn.disabled = true;
+  submitBtn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i> Checking stock before final submission...';
+  msg.innerText = '';
+
+  try {
+    // 2. Fetch fresh, live inventory directly from Google Sheets
+    const response = await fetch(`${SCRIPT_URL}?t=${Date.now()}`);
+    const freshInventory = await response.json();
+
+    let outOfStockItems = [];
+    let overRequestedItems = [];
+
+    // 3. Verify every item currently in the user's cart
+    cart.forEach(cartItem => {
+      const liveItem = freshInventory.find(p => p.name.trim() === cartItem.name.trim());
+      const liveStock = liveItem ? (parseInt(liveItem.inStock, 10) || 0) : 0;
+      
+      cartItem.maxStock = liveStock; // Update internal stock reference
+
+      if (liveStock === 0) {
+        outOfStockItems.push(`• "${cartItem.name}" is now OUT OF STOCK.`);
+      } else if (cartItem.qty > liveStock) {
+        overRequestedItems.push(`• "${cartItem.name}" only has ${liveStock} left (you have ${cartItem.qty} in cart).`);
+      }
+    });
+
+    // 4. If any item is out of stock (or exceeds available quantity), halt checkout
+    if (outOfStockItems.length > 0 || overRequestedItems.length > 0) {
+      const allErrors = [...outOfStockItems, ...overRequestedItems];
+      
+      // Prominent modal alert
+      alert(
+        `Sorry! Some items in your cart are no longer available:\n\n` +
+        allErrors.join('\n') +
+        `\n\nPlease adjust your cart before submitting your order.`
+      );
+
+      // Visual message banner in the cart drawer
+      msg.className = 'text-xs text-left font-bold text-rose-600 bg-rose-50 p-3 rounded-xl border border-rose-200 leading-relaxed';
+      msg.innerHTML = `<strong>⚠️ Stock Alert:</strong><br>${allErrors.join('<br>')}<br>Please update quantities or remove unavailable items.`;
+
+      // Refresh catalog behind the drawer and update UI
+      fetchInventory();
+      renderCart();
+      updateTotals();
+
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '<i class="ph-bold ph-paper-plane-right text-base"></i> Submit Order Details';
+      return; // Stop submission
+    }
+
+  } catch (err) {
+    alert('Could not verify real-time inventory. Please check your internet connection and try again.');
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = '<i class="ph-bold ph-paper-plane-right text-base"></i> Submit Order Details';
+    return;
+  }
+
+  // 5. Proceed with submission to Apps Script if all items are confirmed available
+  submitBtn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i> Recording Order...';
+
+  const delivery = document.getElementById('deliveryType').value;
+  const isShipping = delivery === 'Shipping';
+  const shippingAddress = document.getElementById('shippingAddress').value.trim();
+
+  if (isShipping && !shippingAddress) {
+    alert('Please enter a shipping destination.');
+    document.getElementById('shippingAddress').focus();
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = '<i class="ph-bold ph-paper-plane-right text-base"></i> Submit Order Details';
+    return;
+  }
+
+  let itemsSubtotal = 0;
+  let totalQty = 0;
+  const structuredItems = [];
+
+  cart.forEach(item => {
+    itemsSubtotal += item.price * item.qty;
+    totalQty += item.qty;
+    structuredItems.push({
+      name: item.name,
+      price: item.price,
+      qty: item.qty
+    });
+  });
+
+  const shippingCost = (isShipping && totalQty > 0) ? (14.00 + (totalQty - 1) * 5.00) : 0.00;
+  const finalTotal = (itemsSubtotal + shippingCost).toFixed(2);
+
+  const purchaserName = document.getElementById('purchaserName').value.trim();
+  const payerNameInput = document.getElementById('payerName').value.trim();
+  const finalPayerName = payerNameInput || purchaserName;
+
+  const payload = {
+    items: structuredItems,
+    purchaserName: purchaserName,
+    payerName: finalPayerName,
+    email: document.getElementById('email').value.trim(),
+    deliveryType: delivery,
+    shippingAddress: isShipping ? shippingAddress : 'N/A',
+    totalPrice: finalTotal,
+    paidSquare: 'Pending (Awaiting Square payment)'
+  };
+
+  try {
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+
+    document.getElementById('cartViewStep').style.display = 'none';
+    document.getElementById('finalPaymentAmount').innerText = finalTotal;
+    document.getElementById('squareCheckoutBtn').href = SQUARE_BASE_URL;
+    document.getElementById('paymentViewStep').style.display = 'block';
+
+    cart = [];
+    renderCart();
+    fetchInventory();
+
+  } catch (err) {
+    alert('There was an issue submitting your order. Please check your connection and try again.');
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = '<i class="ph-bold ph-paper-plane-right text-base"></i> Submit Order Details';
+  }
+});
+
+    function resetDrawerAndClose() {
+      document.getElementById('orderForm').reset();
+      document.getElementById('stockValidationMsg').innerText = '';
+      document.getElementById('paymentViewStep').style.display = 'none';
+      document.getElementById('cartViewStep').style.display = 'block';
+      closeCartDrawer();
+    }
+
+    // Initialize Catalog
+    fetchInventory();
+  </script>
+</body>
+</html>
